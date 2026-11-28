@@ -79,3 +79,6 @@ fabric.properties
 
 application-prod*.yaml
 Dockerfile.prod*
+
+# 本机 classpath 快照（需按 README 自行生成）
+core-test/cp.txt

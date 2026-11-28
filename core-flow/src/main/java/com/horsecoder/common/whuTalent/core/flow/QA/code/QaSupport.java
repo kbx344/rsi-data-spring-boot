@@ -32,9 +32,12 @@ final class QaSupport {
 
     static final ObjectMapper JSON = new ObjectMapper();
 
-    /** 数据集路径，可用 -Dqa.data.path=... 覆盖 */
+    /**
+     * 数据集路径。优先级：-Dqa.data.path=... > 环境变量 QA_DATA_PATH > 相对当前工作目录的 notes/repair-set.json
+     */
     static final String DATA_PATH =
-            System.getProperty("qa.data.path", "D:\\rsi-flow-paper\\notes\\repair-set.json");
+            System.getProperty("qa.data.path",
+                    envOr("QA_DATA_PATH", "notes" + File.separator + "repair-set.json"));
 
     /** 单段字符上限，约 11.5 万词（按 5.24 字符/词估算），保证每段都能整段进窗口 */
     static final int SEG_MAX_CHARS = 600_000;
@@ -61,7 +64,10 @@ final class QaSupport {
         String v = System.getenv(name);
         return (v == null || v.trim().isEmpty()) ? dft : v.trim();
     }
-    static final String KEY_FILE = "D:\\rsi-flow-paper\\notes\\.llm-key";
+    /** Key 文件路径，仅在未设置环境变量 THINGO_API_KEY 时读取；可用 -Dqa.key.path / QA_KEY_PATH 覆盖 */
+    static final String KEY_FILE =
+            System.getProperty("qa.key.path",
+                    envOr("QA_KEY_PATH", "notes" + File.separator + ".llm-key"));
 
     static final Pattern NAME = Pattern.compile("\\b[A-Z][a-zA-Z]{2,}\\b");
 
