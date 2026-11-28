@@ -30,34 +30,28 @@ mvn -v
 
 ## 2. 编译
 
-### 2.1 先解决框架依赖（很可能卡在这里）
+### 2.1 先解决框架依赖（唯一的外部前提）
 
 `pom.xml` 依赖两组**私有包**：
 
 - `cc.eamon.open:flow-spring-boot-starter:0.4.14`（含 `flow-core`/`flow-config`/`flow-model`/`flow-remote`/`flow-route`/`easyfile` 等）
 - `com.horsecoder:auth:0.1.15`、`com.horsecoder:common:0.1.15`
 
-它们只发布在课程私服 `http://central.horsecoder.com:8081/repository/maven-releases/`，**未认证访问会返回 401**。如果你没有该私服账号，`mvn install` 会停在 `Could not resolve dependencies`。
+它们只发布在课程私服 `http://central.horsecoder.com:8081/repository/maven-releases/`，**未认证访问返回 401**。所以 `~/.m2/settings.xml` 里必须有课程下发的 `<server>` 配置，否则 `mvn install` 会停在 `Could not resolve dependencies`。
 
-两种解法，任选其一：
+课程下发的 `settings.xml` 已包含所需凭据，关键是这条（`id` 必须是 `releases`，与 `pom.xml` 里的仓库 id 对齐）：
 
-**A. 用提交附件里的框架包（推荐，最省事）**
-
-附件 `07-framework-jars/` 内已备好上述全部 jar 与 pom（约 0.9MB），按目录结构对应本地仓库：
-
-```powershell
-cd <附件>/07-framework-jars
-.\install-framework.ps1        # 复制到 %USERPROFILE%\.m2\repository
+```xml
+<server>
+  <id>releases</id>
+  <username>horsecoder-test</username>
+  <password>（课程给的密码）</password>
+</server>
 ```
 
-```bash
-cd <附件>/07-framework-jars
-bash install-framework.sh      # 复制到 ~/.m2/repository
-```
+放进 `~/.m2/settings.xml`（Windows 为 `%USERPROFILE%\.m2\settings.xml`）即可，Maven 会自动从私服拉取，无需其他操作。
 
-**B. 有私服账号**
-
-在 `~/.m2/settings.xml` 里配置 `id` 为 `releases` 的 `<server>`（用户名/密码），Maven 就会自动从私服拉取。
+> 已实测：在**空本地仓库**下仅凭该 settings 即可拉全 `flow-spring-boot-starter:0.4.14` 及其传递依赖、`auth:0.1.15`、`common:0.1.15`。
 
 ### 2.2 编译
 
