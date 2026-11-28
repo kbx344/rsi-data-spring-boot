@@ -61,16 +61,19 @@ bash run-backend.sh
 或手动：
 
 ```powershell
-$cp = "core-test\target\test-classes;core-starter\target\classes;core-web\target\classes;core-common\target\classes;core-flow\target\classes;core-flow-domain\target\classes;" + (Get-Content core-test\cp.txt -Raw).Trim()
+$cp = (Get-Content core-test\cp.txt -Raw).Trim() + ";core-test\target\test-classes;core-starter\target\classes;core-web\target\classes;core-common\target\classes;core-flow\target\classes;core-flow-domain\target\classes"
 java -Dfile.encoding=UTF-8 -cp $cp com.horsecoder.common.whuTalent.core.test.starter.AppTestStarter
 ```
 
 ```bash
-CP="core-test/target/test-classes:core-starter/target/classes:core-web/target/classes:core-common/target/classes:core-flow/target/classes:core-flow-domain/target/classes:$(cat core-test/cp.txt)"
+CP="$(cat core-test/cp.txt):core-test/target/test-classes:core-starter/target/classes:core-web/target/classes:core-common/target/classes:core-flow/target/classes:core-flow-domain/target/classes"
 java -Dfile.encoding=UTF-8 -cp "$CP" com.horsecoder.common.whuTalent.core.test.starter.AppTestStarter
 ```
 
-启动约 30–105 秒。看到 `Started AppStarter` 后，端口 39910 就通了。
+> **顺序不能颠倒**：依赖 jar（`cp.txt` 的内容，第一条是 `core-starter-1.0.0.jar`）必须排在 `target/classes` 前面。
+> 框架的 flow 加载器取 classpath 中**第一个**名为 `flow` 的资源并从 jar 里枚举 `flow-*.json`；若目录型的 `target/classes/flow` 先被命中，会抛 `no protocol: f` 并把 8 个流程全部跳过，接口就只剩「流程未找到」。`run-backend.ps1` / `run-backend.sh` 已经按这个顺序拼好了。
+
+启动实测 16–25 秒（首次要初始化内嵌 MariaDB 约 40 秒，机器较慢时更久）。看到 `Started AppStarter` 后端口 39910 就通了，可以先只用 Q10 验证（见第 4 节），确认引擎正常再去配数据集和 key。
 
 > **关于数据库**：`AppTestStarter` 会先尝试拉起内嵌 MariaDB，JDBC 指向 `dev.database.horsecoder.com:49910`；该地址在绝大多数机器上解析不到，但**十题流程不读写数据库**，DB 不通不影响流程执行，可以忽略相关报错日志。
 
@@ -78,21 +81,27 @@ java -Dfile.encoding=UTF-8 -cp "$CP" com.horsecoder.common.whuTalent.core.test.s
 
 ## 4. 验证（不需要模型 key）
 
-`FLOW_QA_Q10` 是纯代码流程（切段 → 正则取数 → 减法判定），全程不调用模型，可用来验证"引擎真的在执行节点"：
+`FLOW_QA_Q10` 是纯代码流程（切段 → 正则取数 → 减法判定），全程不调用模型，可用来验证"引擎真的在执行节点"。
+
+> **flowId 必须带命名空间前缀**：流程在 json 里的完整 id 是
+> `@com.horsecoder.common.whuTalent.flowTesting.core/FLOW_QA_Q10`，
+> 引擎是按这个完整 id 精确匹配的。只传 `FLOW_QA_Q10` 会得到 `流程未找到: FLOW_QA_Q10`。
+> 前缀常量写在前端 `src/xpages/Login/test/qa_flows.ts` 的 `NS`，两边必须一致。
 
 ```bash
 curl -X POST http://127.0.0.1:39910/api/engine/flow ^
   -H "Content-Type: application/json" ^
-  -d "{\"flowId\":\"FLOW_QA_Q10\",\"params\":{\"qid\":\"Q10\"}}"
+  -d "{\"flowId\":\"@com.horsecoder.common.whuTalent.flowTesting.core/FLOW_QA_Q10\",\"params\":{\"qid\":\"Q10\"}}"
 ```
 
 PowerShell：
 
 ```powershell
-Invoke-RestMethod -Method Post -Uri 'http://127.0.0.1:39910/api/engine/flow' -ContentType 'application/json' -Body '{"flowId":"FLOW_QA_Q10","params":{"qid":"Q10"}}'
+$body = '{"flowId":"@com.horsecoder.common.whuTalent.flowTesting.core/FLOW_QA_Q10","params":{"qid":"Q10"}}'
+Invoke-RestMethod -Method Post -Uri 'http://127.0.0.1:39910/api/engine/flow' -ContentType 'application/json' -Body $body
 ```
 
-期望返回体（约 1.1 秒）：`data.value.answer = D`、`data.value.correct = true`，`stats = {"2023":37,"2024":41}`。
+期望返回（实测约 0.6 秒）：`data.value.answer = D`、`data.value.correct = true`、`stats = {"2023":37,"2024":41}`。看到这组值，说明编译、装配、节点执行、HTTP 入口整条链路都通了。
 
 ---
 
@@ -129,7 +138,9 @@ $env:QA_LLM_MODEL="你的模型名"
 
 ### 5.3 十题调用参数
 
-| 题 | flowId | params |
+下表的 flowId 是短名，实际请求要拼前缀，即 `@com.horsecoder.common.whuTalent.flowTesting.core/<下表的 flowId>`：
+
+| 题 | flowId（短名） | params |
 |---|---|---|
 | Q01 | `FLOW_QA_Q01` | `{"qid":"Q01"}` |
 | Q02 | `FLOW_QA_Q02` | `{"qid":"Q02"}` |
@@ -141,6 +152,15 @@ $env:QA_LLM_MODEL="你的模型名"
 | Q08 | `FLOW_QA_STREAM` | `{"qid":"Q08","idleLimit":"3"}` |
 | Q09 | `FLOW_QA_Q09` | `{"qid":"Q09"}` |
 | Q10 | `FLOW_QA_Q10` | `{"qid":"Q10"}` |
+
+一次跑一题的 PowerShell 模板（把 `$short` 和 `$params` 换掉即可）：
+
+```powershell
+$short  = 'FLOW_QA_Q01'
+$params = '{"qid":"Q01"}'
+$body   = '{"flowId":"@com.horsecoder.common.whuTalent.flowTesting.core/' + $short + '","params":' + $params + '}'
+(Invoke-RestMethod -Method Post -Uri 'http://127.0.0.1:39910/api/engine/flow' -ContentType 'application/json' -Body $body).data.value
+```
 
 响应里 `data.value` 结构：`answer`（抽到的选项）、`correct`（与标准答案是否一致）、`verdict`/`memo`（判定理由）、`stats`（中间量，部分题有）。
 
