@@ -30,6 +30,37 @@ mvn -v
 
 ## 2. 编译
 
+### 2.1 先解决框架依赖（很可能卡在这里）
+
+`pom.xml` 依赖两组**私有包**：
+
+- `cc.eamon.open:flow-spring-boot-starter:0.4.14`（含 `flow-core`/`flow-config`/`flow-model`/`flow-remote`/`flow-route`/`easyfile` 等）
+- `com.horsecoder:auth:0.1.15`、`com.horsecoder:common:0.1.15`
+
+它们只发布在课程私服 `http://central.horsecoder.com:8081/repository/maven-releases/`，**未认证访问会返回 401**。如果你没有该私服账号，`mvn install` 会停在 `Could not resolve dependencies`。
+
+两种解法，任选其一：
+
+**A. 用提交附件里的框架包（推荐，最省事）**
+
+附件 `07-framework-jars/` 内已备好上述全部 jar 与 pom（约 0.9MB），按目录结构对应本地仓库：
+
+```powershell
+cd <附件>/07-framework-jars
+.\install-framework.ps1        # 复制到 %USERPROFILE%\.m2\repository
+```
+
+```bash
+cd <附件>/07-framework-jars
+bash install-framework.sh      # 复制到 ~/.m2/repository
+```
+
+**B. 有私服账号**
+
+在 `~/.m2/settings.xml` 里配置 `id` 为 `releases` 的 `<server>`（用户名/密码），Maven 就会自动从私服拉取。
+
+### 2.2 编译
+
 在**本仓库根目录**执行：
 
 ```bash
@@ -82,6 +113,8 @@ java -Dfile.encoding=UTF-8 -cp "$CP" com.horsecoder.common.whuTalent.core.test.s
 ## 4. 验证（不需要模型 key）
 
 `FLOW_QA_Q10` 是纯代码流程（切段 → 正则取数 → 减法判定），全程不调用模型，可用来验证"引擎真的在执行节点"。
+
+> 前提：**先把数据集放好**（第 5.1 节）。Q10 虽然不调模型，但第一步仍要从 `repair-set.json` 里按 `qid` 取出题目原文与选项，缺这个文件同样会失败。
 
 > **flowId 必须带命名空间前缀**：流程在 json 里的完整 id 是
 > `@com.horsecoder.common.whuTalent.flowTesting.core/FLOW_QA_Q10`，
