@@ -1,0 +1,40 @@
+{
+  "id": "@com.horsecoder.common.whuTalent.flowTesting.core/FLOW_BENCH_VERIFY",
+  "name": "FLOW_BENCH_VERIFY",
+  "type": "flow",
+  "title": "答案核验（拿候选答案回原文逐分句核对，可翻案）",
+  "params": [
+    { "title": "题干", "name": "question", "type": "String", "scope": "defaultScope", "notnull": true },
+    { "title": "选项", "name": "choices", "type": "String", "scope": "defaultScope", "notnull": true },
+    { "title": "当前答案", "name": "answer", "type": "String", "scope": "defaultScope", "notnull": true },
+    { "title": "证据", "name": "evidence", "type": "String", "scope": "defaultScope", "notnull": true }
+  ],
+  "results": [
+    { "title": "核验细节", "name": "verify", "type": "String", "scope": "defaultScope" },
+    { "title": "结论", "name": "verdict", "type": "String", "scope": "defaultScope" },
+    { "title": "核验后的答案", "name": "newAnswer", "type": "String", "scope": "defaultScope" }
+  ],
+  "nodes": [
+    {
+      "id": "VERIFY",
+      "type": "event",
+      "title": "逐分句核验候选答案",
+      "reference": "FLOW_BENCH_VERIFY",
+      "params": [
+        { "name": "question", "type": "String", "scope": "defaultScope" },
+        { "name": "choices", "type": "String", "scope": "defaultScope" },
+        { "name": "answer", "type": "String", "scope": "defaultScope" },
+        { "name": "evidence", "type": "String", "scope": "defaultScope" }
+      ],
+      "results": [
+        { "name": "verify", "type": "String", "scope": "defaultScope" },
+        { "name": "verdict", "type": "String", "scope": "defaultScope" },
+        { "name": "newAnswer", "type": "String", "scope": "defaultScope" }
+      ]
+    }
+  ],
+  "routes": [
+    { "source": "start", "target": "VERIFY", "condition": "true" },
+    { "source": "VERIFY", "target": "end", "condition": "true" }
+  ]
+}

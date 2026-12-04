@@ -1,0 +1,42 @@
+{
+  "id": "@com.horsecoder.common.whuTalent.flowTesting.core/FLOW_BENCH_ROUTE",
+  "name": "FLOW_BENCH_ROUTE",
+  "type": "flow",
+  "title": "读法建议（纯代码规则，不调模型，不替编排做决定）",
+  "params": [
+    { "title": "题干", "name": "question", "type": "String", "scope": "defaultScope", "notnull": true },
+    { "title": "选项", "name": "choices", "type": "String", "scope": "defaultScope", "notnull": true },
+    { "title": "原文字符数", "name": "ctxChars", "type": "String", "scope": "defaultScope", "notnull": true },
+    { "title": "段数", "name": "segCount", "type": "String", "scope": "defaultScope", "notnull": true },
+    { "title": "分类信息", "name": "meta", "type": "String", "scope": "defaultScope", "notnull": true }
+  ],
+  "results": [
+    { "title": "建议读法", "name": "suggestion", "type": "String", "scope": "defaultScope" },
+    { "title": "依据", "name": "reason", "type": "String", "scope": "defaultScope" },
+    { "title": "判断事实", "name": "routeFacts", "type": "String", "scope": "defaultScope" }
+  ],
+  "nodes": [
+    {
+      "id": "ROUTE",
+      "type": "event",
+      "title": "按长度与问法给读法建议",
+      "reference": "FLOW_BENCH_ROUTE",
+      "params": [
+        { "name": "question", "type": "String", "scope": "defaultScope" },
+        { "name": "choices", "type": "String", "scope": "defaultScope" },
+        { "name": "ctxChars", "type": "String", "scope": "defaultScope" },
+        { "name": "segCount", "type": "String", "scope": "defaultScope" },
+        { "name": "meta", "type": "String", "scope": "defaultScope" }
+      ],
+      "results": [
+        { "name": "suggestion", "type": "String", "scope": "defaultScope" },
+        { "name": "reason", "type": "String", "scope": "defaultScope" },
+        { "name": "routeFacts", "type": "String", "scope": "defaultScope" }
+      ]
+    }
+  ],
+  "routes": [
+    { "source": "start", "target": "ROUTE", "condition": "true" },
+    { "source": "ROUTE", "target": "end", "condition": "true" }
+  ]
+}

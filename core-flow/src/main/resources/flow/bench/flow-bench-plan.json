@@ -1,0 +1,38 @@
+{
+  "id": "@com.horsecoder.common.whuTalent.flowTesting.core/FLOW_BENCH_PLAN",
+  "name": "FLOW_BENCH_PLAN",
+  "type": "flow",
+  "title": "模型编排：根据题目生成流程配置",
+  "params": [
+    { "title": "题目标识", "name": "key", "type": "String", "scope": "defaultScope", "notnull": true }
+  ],
+  "results": [
+    { "title": "提示词", "name": "prompt", "type": "String", "scope": "defaultScope" },
+    { "title": "编排结果", "name": "plan", "type": "String", "scope": "defaultScope" },
+    { "title": "错误", "name": "planError", "type": "String", "scope": "defaultScope" },
+    { "title": "已注册的临时流程id", "name": "planFlowId", "type": "String", "scope": "defaultScope" }
+
+  ],
+  "nodes": [
+    {
+      "id": "PLAN",
+      "type": "event",
+      "title": "生成编排",
+      "reference": "FLOW_BENCH_PLAN",
+      "params": [
+        { "name": "key", "type": "String", "scope": "defaultScope" }
+      ],
+      "results": [
+        { "name": "prompt", "type": "String", "scope": "defaultScope" },
+        { "name": "plan", "type": "String", "scope": "defaultScope" },
+        { "name": "planError", "type": "String", "scope": "defaultScope" },
+        { "title": "已注册的临时流程id", "name": "planFlowId", "type": "String", "scope": "defaultScope" }
+
+      ]
+    }
+  ],
+  "routes": [
+    { "source": "start", "target": "PLAN", "condition": "true" },
+    { "source": "PLAN", "target": "end", "condition": "true" }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "id": "@com.horsecoder.common.whuTalent.flowTesting.core/FLOW_BENCH_NUM_SCAN",
+  "name": "FLOW_BENCH_NUM_SCAN",
+  "type": "flow",
+  "title": "数值抽取（行标识 + 指标 + 数值，供后续比较）",
+  "params": [
+    { "title": "分段", "name": "segments", "type": "String", "scope": "defaultScope", "notnull": true },
+    { "title": "题干（可为空）", "name": "question", "type": "String", "scope": "defaultScope", "notnull": true },
+    { "title": "要扫的段号（空则前 8 段）", "name": "segIds", "type": "String", "scope": "defaultScope", "notnull": true }
+  ],
+  "results": [
+    { "title": "数值四元组", "name": "numbers", "type": "String", "scope": "defaultScope" },
+    { "title": "抽到条数", "name": "numCount", "type": "String", "scope": "defaultScope" },
+    { "title": "实际扫描的段", "name": "scannedSegs", "type": "String", "scope": "defaultScope" }
+  ],
+  "nodes": [
+    {
+      "id": "NUMSCAN",
+      "type": "event",
+      "title": "逐段抽数值三元组",
+      "reference": "FLOW_BENCH_NUM_SCAN",
+      "params": [
+        { "name": "segments", "type": "String", "scope": "defaultScope" },
+        { "name": "question", "type": "String", "scope": "defaultScope" },
+        { "name": "segIds", "type": "String", "scope": "defaultScope" }
+      ],
+      "results": [
+        { "name": "numbers", "type": "String", "scope": "defaultScope" },
+        { "name": "numCount", "type": "String", "scope": "defaultScope" },
+        { "name": "scannedSegs", "type": "String", "scope": "defaultScope" }
+      ]
+    }
+  ],
+  "routes": [
+    { "source": "start", "target": "NUMSCAN", "condition": "true" },
+    { "source": "NUMSCAN", "target": "end", "condition": "true" }
+  ]
+}

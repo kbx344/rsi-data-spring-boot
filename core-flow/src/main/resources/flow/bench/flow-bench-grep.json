@@ -1,0 +1,36 @@
+{
+  "id": "@com.horsecoder.common.whuTalent.flowTesting.core/FLOW_BENCH_GREP",
+  "name": "FLOW_BENCH_GREP",
+  "type": "flow",
+  "title": "关键词精确定位（纯代码，毫秒级，不调模型）",
+  "params": [
+    { "title": "分段", "name": "segments", "type": "String", "scope": "defaultScope", "notnull": true },
+    { "title": "要找的词（JSON 数组或逗号分隔）", "name": "terms", "type": "String", "scope": "defaultScope", "notnull": true }
+  ],
+  "results": [
+    { "title": "命中列表", "name": "hits", "type": "String", "scope": "defaultScope" },
+    { "title": "命中条数", "name": "hitCount", "type": "String", "scope": "defaultScope" },
+    { "title": "每个词的命中数", "name": "termStat", "type": "String", "scope": "defaultScope" }
+  ],
+  "nodes": [
+    {
+      "id": "GREP",
+      "type": "event",
+      "title": "按词边界定位到段与位置",
+      "reference": "FLOW_BENCH_GREP",
+      "params": [
+        { "name": "segments", "type": "String", "scope": "defaultScope" },
+        { "name": "terms", "type": "String", "scope": "defaultScope" }
+      ],
+      "results": [
+        { "name": "hits", "type": "String", "scope": "defaultScope" },
+        { "name": "hitCount", "type": "String", "scope": "defaultScope" },
+        { "name": "termStat", "type": "String", "scope": "defaultScope" }
+      ]
+    }
+  ],
+  "routes": [
+    { "source": "start", "target": "GREP", "condition": "true" },
+    { "source": "GREP", "target": "end", "condition": "true" }
+  ]
+}

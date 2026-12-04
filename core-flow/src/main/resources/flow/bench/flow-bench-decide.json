@@ -1,0 +1,40 @@
+{
+  "id": "@com.horsecoder.common.whuTalent.flowTesting.core/FLOW_BENCH_DECIDE",
+  "name": "FLOW_BENCH_DECIDE",
+  "type": "flow",
+  "title": "单次裁决并判分（必选一个，不许答 none of the above）",
+  "params": [
+    { "title": "题干", "name": "question", "type": "String", "scope": "defaultScope", "notnull": true },
+    { "title": "选项", "name": "choices", "type": "String", "scope": "defaultScope", "notnull": true },
+    { "title": "证据", "name": "evidence", "type": "String", "scope": "defaultScope", "notnull": true },
+    { "title": "标准答案", "name": "answerKey", "type": "String", "scope": "defaultScope" }
+  ],
+  "results": [
+    { "title": "答案", "name": "answer", "type": "String", "scope": "defaultScope" },
+    { "title": "是否正确", "name": "correct", "type": "String", "scope": "defaultScope" },
+    { "title": "裁决原文", "name": "verdict", "type": "String", "scope": "defaultScope" }
+  ],
+  "nodes": [
+    {
+      "id": "DECIDE",
+      "type": "event",
+      "title": "裁决",
+      "reference": "FLOW_BENCH_DECIDE",
+      "params": [
+        { "name": "question", "type": "String", "scope": "defaultScope" },
+        { "name": "choices", "type": "String", "scope": "defaultScope" },
+        { "name": "evidence", "type": "String", "scope": "defaultScope" },
+        { "name": "answerKey", "type": "String", "scope": "defaultScope" }
+      ],
+      "results": [
+        { "name": "answer", "type": "String", "scope": "defaultScope" },
+        { "name": "correct", "type": "String", "scope": "defaultScope" },
+        { "name": "verdict", "type": "String", "scope": "defaultScope" }
+      ]
+    }
+  ],
+  "routes": [
+    { "source": "start", "target": "DECIDE", "condition": "true" },
+    { "source": "DECIDE", "target": "end", "condition": "true" }
+  ]
+}

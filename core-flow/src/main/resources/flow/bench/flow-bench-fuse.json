@@ -1,0 +1,34 @@
+{
+  "id": "@com.horsecoder.common.whuTalent.flowTesting.core/FLOW_BENCH_FUSE",
+  "name": "FLOW_BENCH_FUSE",
+  "type": "flow",
+  "title": "把统计、摘要、原文片段拼成一份证据材料（纯拼接，不调模型）",
+  "params": [
+    { "title": "原文片段", "name": "evidence", "type": "String", "scope": "defaultScope" },
+    { "title": "摘要或笔记", "name": "digest", "type": "String", "scope": "defaultScope" },
+    { "title": "统计", "name": "stats", "type": "String", "scope": "defaultScope" }
+  ],
+  "results": [
+    { "title": "合成证据", "name": "evidence", "type": "String", "scope": "defaultScope" }
+  ],
+  "nodes": [
+    {
+      "id": "FUSE",
+      "type": "event",
+      "title": "按 统计 → 摘要 → 原文 的次序拼接",
+      "reference": "FLOW_BENCH_FUSE",
+      "params": [
+        { "name": "evidence", "type": "String", "scope": "defaultScope" },
+        { "name": "digest", "type": "String", "scope": "defaultScope" },
+        { "name": "stats", "type": "String", "scope": "defaultScope" }
+      ],
+      "results": [
+        { "name": "evidence", "type": "String", "scope": "defaultScope" }
+      ]
+    }
+  ],
+  "routes": [
+    { "source": "start", "target": "FUSE", "condition": "true" },
+    { "source": "FUSE", "target": "end", "condition": "true" }
+  ]
+}

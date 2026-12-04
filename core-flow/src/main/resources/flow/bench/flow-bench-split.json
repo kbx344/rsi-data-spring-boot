@@ -1,0 +1,42 @@
+{
+  "id": "@com.horsecoder.common.whuTalent.flowTesting.core/FLOW_BENCH_SPLIT",
+  "name": "FLOW_BENCH_SPLIT",
+  "type": "flow",
+  "title": "按长度切段（12000 字符/段，可配；每段带材料首行）",
+  "params": [
+    { "title": "题目标识", "name": "key", "type": "String", "scope": "defaultScope", "notnull": true }
+  ],
+  "results": [
+    { "title": "题干", "name": "question", "type": "String", "scope": "defaultScope" },
+    { "title": "选项", "name": "choices", "type": "String", "scope": "defaultScope" },
+    { "title": "标准答案", "name": "answerKey", "type": "String", "scope": "defaultScope" },
+    { "title": "分段", "name": "segments", "type": "String", "scope": "defaultScope" },
+    { "title": "段数", "name": "segCount", "type": "String", "scope": "defaultScope" },
+    { "title": "材料开头", "name": "materialHead", "type": "String", "scope": "defaultScope" },
+    { "title": "每段字符数", "name": "segChars", "type": "String", "scope": "defaultScope" }
+  ],
+  "nodes": [
+    {
+      "id": "SPLIT",
+      "type": "event",
+      "title": "切段（纯代码）",
+      "reference": "FLOW_BENCH_SPLIT",
+      "params": [
+        { "name": "key", "type": "String", "scope": "defaultScope" }
+      ],
+      "results": [
+        { "name": "question", "type": "String", "scope": "defaultScope" },
+        { "name": "choices", "type": "String", "scope": "defaultScope" },
+        { "name": "answerKey", "type": "String", "scope": "defaultScope" },
+        { "name": "segments", "type": "String", "scope": "defaultScope" },
+        { "name": "segCount", "type": "String", "scope": "defaultScope" },
+        { "name": "materialHead", "type": "String", "scope": "defaultScope" },
+        { "name": "segChars", "type": "String", "scope": "defaultScope" }
+      ]
+    }
+  ],
+  "routes": [
+    { "source": "start", "target": "SPLIT", "condition": "true" },
+    { "source": "SPLIT", "target": "end", "condition": "true" }
+  ]
+}

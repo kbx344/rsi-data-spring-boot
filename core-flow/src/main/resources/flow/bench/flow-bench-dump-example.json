@@ -1,0 +1,26 @@
+{
+  "id": "@com.horsecoder.common.whuTalent.flowTesting.core/FLOW_BENCH_DUMP_EXAMPLE",
+  "name": "FLOW_BENCH_DUMP_EXAMPLE",
+  "type": "flow",
+  "title": "调试：把 Q02 配置打印成 JSON",
+  "params": [],
+  "results": [
+    { "title": "示例JSON", "name": "exampleJson", "type": "String", "scope": "defaultScope" }
+  ],
+  "nodes": [
+    {
+      "id": "DUMP",
+      "type": "event",
+      "title": "打印",
+      "reference": "FLOW_BENCH_DUMP_EXAMPLE",
+      "params": [],
+      "results": [
+        { "name": "exampleJson", "type": "String", "scope": "defaultScope" }
+      ]
+    }
+  ],
+  "routes": [
+    { "source": "start", "target": "DUMP", "condition": "true" },
+    { "source": "DUMP", "target": "end", "condition": "true" }
+  ]
+}

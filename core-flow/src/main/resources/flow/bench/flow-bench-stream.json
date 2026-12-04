@@ -1,0 +1,40 @@
+{
+  "id": "@com.horsecoder.common.whuTalent.flowTesting.core/FLOW_BENCH_STREAM",
+  "name": "FLOW_BENCH_STREAM",
+  "type": "flow",
+  "title": "逐段顺序读完整份材料，只维护一份滚动笔记（每段一次模型调用）",
+  "params": [
+    { "title": "分段", "name": "segments", "type": "String", "scope": "defaultScope", "notnull": true },
+    { "title": "题干", "name": "question", "type": "String", "scope": "defaultScope" },
+    { "title": "选项", "name": "choices", "type": "String", "scope": "defaultScope" },
+    { "title": "空闲收尾段数", "name": "idleLimit", "type": "String", "scope": "defaultScope" }
+  ],
+  "results": [
+    { "title": "滚动笔记", "name": "memo", "type": "String", "scope": "defaultScope" },
+    { "title": "已读段数", "name": "segCount", "type": "String", "scope": "defaultScope" },
+    { "title": "已读/总段数", "name": "segInfo", "type": "String", "scope": "defaultScope" }
+  ],
+  "nodes": [
+    {
+      "id": "STREAM",
+      "type": "event",
+      "title": "顺序读 + 滚动笔记",
+      "reference": "FLOW_BENCH_STREAM",
+      "params": [
+        { "name": "segments", "type": "String", "scope": "defaultScope" },
+        { "name": "question", "type": "String", "scope": "defaultScope" },
+        { "name": "choices", "type": "String", "scope": "defaultScope" },
+        { "name": "idleLimit", "type": "String", "scope": "defaultScope" }
+      ],
+      "results": [
+        { "name": "memo", "type": "String", "scope": "defaultScope" },
+        { "name": "segCount", "type": "String", "scope": "defaultScope" },
+        { "name": "segInfo", "type": "String", "scope": "defaultScope" }
+      ]
+    }
+  ],
+  "routes": [
+    { "source": "start", "target": "STREAM", "condition": "true" },
+    { "source": "STREAM", "target": "end", "condition": "true" }
+  ]
+}

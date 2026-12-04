@@ -1,0 +1,40 @@
+{
+  "id": "@com.horsecoder.common.whuTalent.flowTesting.core/FLOW_BENCH_RETRIEVE",
+  "name": "FLOW_BENCH_RETRIEVE",
+  "type": "flow",
+  "title": "按选项检索证据（词汇粗筛 + 一次模型精排）",
+  "params": [
+    { "title": "题干", "name": "question", "type": "String", "scope": "defaultScope", "notnull": true },
+    { "title": "选项", "name": "choices", "type": "String", "scope": "defaultScope", "notnull": true },
+    { "title": "选项检索短语", "name": "propositions", "type": "String", "scope": "defaultScope", "notnull": true },
+    { "title": "分段", "name": "segments", "type": "String", "scope": "defaultScope", "notnull": true }
+  ],
+  "results": [
+    { "title": "证据（按选项分组）", "name": "evidence", "type": "String", "scope": "defaultScope" },
+    { "title": "检索统计", "name": "hitStats", "type": "String", "scope": "defaultScope" },
+    { "title": "检索模式", "name": "retrieveMode", "type": "String", "scope": "defaultScope" }
+  ],
+  "nodes": [
+    {
+      "id": "RETRIEVE",
+      "type": "event",
+      "title": "证据检索与精排",
+      "reference": "FLOW_BENCH_RETRIEVE",
+      "params": [
+        { "name": "question", "type": "String", "scope": "defaultScope" },
+        { "name": "choices", "type": "String", "scope": "defaultScope" },
+        { "name": "propositions", "type": "String", "scope": "defaultScope" },
+        { "name": "segments", "type": "String", "scope": "defaultScope" }
+      ],
+      "results": [
+        { "name": "evidence", "type": "String", "scope": "defaultScope" },
+        { "name": "hitStats", "type": "String", "scope": "defaultScope" },
+        { "name": "retrieveMode", "type": "String", "scope": "defaultScope" }
+      ]
+    }
+  ],
+  "routes": [
+    { "source": "start", "target": "RETRIEVE", "condition": "true" },
+    { "source": "RETRIEVE", "target": "end", "condition": "true" }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "id": "@com.horsecoder.common.whuTalent.flowTesting.core/FLOW_BENCH_PROBE",
+  "name": "FLOW_BENCH_PROBE",
+  "type": "flow",
+  "title": "把四个选项翻成原文检索短语（一次很便宜的模型调用）",
+  "params": [
+    { "title": "题干", "name": "question", "type": "String", "scope": "defaultScope", "notnull": true },
+    { "title": "选项", "name": "choices", "type": "String", "scope": "defaultScope", "notnull": true },
+    { "title": "材料开头", "name": "materialHead", "type": "String", "scope": "defaultScope", "notnull": true }
+  ],
+  "results": [
+    { "title": "选项检索短语", "name": "propositions", "type": "String", "scope": "defaultScope" }
+  ],
+  "nodes": [
+    {
+      "id": "PROBE",
+      "type": "event",
+      "title": "选项 → 原文用词",
+      "reference": "FLOW_BENCH_PROBE",
+      "params": [
+        { "name": "question", "type": "String", "scope": "defaultScope" },
+        { "name": "choices", "type": "String", "scope": "defaultScope" },
+        { "name": "materialHead", "type": "String", "scope": "defaultScope" }
+      ],
+      "results": [
+        { "name": "propositions", "type": "String", "scope": "defaultScope" }
+      ]
+    }
+  ],
+  "routes": [
+    { "source": "start", "target": "PROBE", "condition": "true" },
+    { "source": "PROBE", "target": "end", "condition": "true" }
+  ]
+}

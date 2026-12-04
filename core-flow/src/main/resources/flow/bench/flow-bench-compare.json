@@ -1,0 +1,38 @@
+{
+  "id": "@com.horsecoder.common.whuTalent.flowTesting.core/FLOW_BENCH_COMPARE",
+  "name": "FLOW_BENCH_COMPARE",
+  "type": "flow",
+  "title": "选项辨析（排除法：找最像的两个、标出已被推翻的）",
+  "params": [
+    { "title": "题干", "name": "question", "type": "String", "scope": "defaultScope", "notnull": true },
+    { "title": "选项", "name": "choices", "type": "String", "scope": "defaultScope", "notnull": true },
+    { "title": "证据", "name": "evidence", "type": "String", "scope": "defaultScope", "notnull": true }
+  ],
+  "results": [
+    { "title": "辨析结果", "name": "compare", "type": "String", "scope": "defaultScope" },
+    { "title": "最像的两个差在哪", "name": "conflicts", "type": "String", "scope": "defaultScope" },
+    { "title": "已排除的选项", "name": "eliminated", "type": "String", "scope": "defaultScope" }
+  ],
+  "nodes": [
+    {
+      "id": "COMPARE",
+      "type": "event",
+      "title": "四选项两两辨析",
+      "reference": "FLOW_BENCH_COMPARE",
+      "params": [
+        { "name": "question", "type": "String", "scope": "defaultScope" },
+        { "name": "choices", "type": "String", "scope": "defaultScope" },
+        { "name": "evidence", "type": "String", "scope": "defaultScope" }
+      ],
+      "results": [
+        { "name": "compare", "type": "String", "scope": "defaultScope" },
+        { "name": "conflicts", "type": "String", "scope": "defaultScope" },
+        { "name": "eliminated", "type": "String", "scope": "defaultScope" }
+      ]
+    }
+  ],
+  "routes": [
+    { "source": "start", "target": "COMPARE", "condition": "true" },
+    { "source": "COMPARE", "target": "end", "condition": "true" }
+  ]
+}
