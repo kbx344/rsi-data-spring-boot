@@ -104,6 +104,8 @@ Linux / macOS：
 bash run-backend.sh
 ```
 
+`run-backend.ps1` / `run-backend.sh` 会把**工作目录固定到仓库根**，所以从任何位置调用都能找到 `notes/repair-set.json`。若手敲下面的 `java -cp` 命令，请先 `cd` 到仓库根——工作目录不对时流程不会报错，只会静默拿不到 context，表现为 Q10 返回 `answer: "?"`。
+
 或手动：
 
 ```powershell

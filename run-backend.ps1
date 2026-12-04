@@ -10,6 +10,7 @@
 
 $ErrorActionPreference = 'Stop'
 $root = $PSScriptRoot
+Set-Location $root   # pin CWD to repo root: QaSupport resolves .\notes\repair-set.json from here
 
 # 1. pick java (JAVA_HOME should point to JDK 8)
 if ($env:JAVA_HOME -and (Test-Path "$env:JAVA_HOME\bin\java.exe")) {

@@ -3,6 +3,7 @@
 # 用法：在仓库根目录执行  bash run-backend.sh
 set -e
 ROOT="$(cd "$(dirname "$0")" && pwd)"
+cd "$ROOT"   # 工作目录固定到仓库根，QaSupport 才会读到 notes/repair-set.json
 
 if [ -n "$JAVA_HOME" ] && [ -x "$JAVA_HOME/bin/java" ]; then JAVA="$JAVA_HOME/bin/java"; else JAVA=java; fi
 echo "使用 JDK：$($JAVA -version 2>&1 | head -1)"
