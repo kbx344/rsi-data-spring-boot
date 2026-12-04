@@ -32,12 +32,31 @@ mvn -v
 
 ### 2.1 先解决框架依赖（唯一的外部前提）
 
-`pom.xml` 依赖两组**私有包**：
+#### 2.1.1 安装 flow 0.4.15 本地包（必做）
 
-- `cc.eamon.open:flow-spring-boot-starter:0.4.14`（含 `flow-core`/`flow-config`/`flow-model`/`flow-remote`/`flow-route`/`easyfile` 等）
-- `com.horsecoder:auth:0.1.15`、`com.horsecoder:common:0.1.15`
+`pom.xml` 里 `cc.eamon.open:flow-spring-boot-starter` 的版本是 **0.4.15**。这个版本**没有发布到任何仓库**——私服上 `0.4.15` 目录直接 404，`maven-metadata.xml` 里也没有它，公网同样没有。它是从 `rsi-flow` 仓库 `dev_rsi` 分支源码本地构建出来的。
 
-它们只发布在课程私服 `http://central.horsecoder.com:8081/repository/maven-releases/`，**未认证访问返回 401**。所以 `~/.m2/settings.xml` 里必须有课程下发的 `<server>` 配置，否则 `mvn install` 会停在 `Could not resolve dependencies`。
+所以本仓库自带了一份编译产物：`libs/flow-0.4.15/`（8 个模块，合计 0.26 MB）。**编译前先把它装进本地仓库**：
+
+Windows：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\install-flow-0.4.15.ps1
+```
+
+macOS / Linux / Git Bash：
+
+```bash
+bash scripts/install-flow-0.4.15.sh
+```
+
+看到 8 行 `[ok]`（`flow`、`flow-model`、`flow-config`、`flow-remote`、`flow-route`、`flow-core`、`flow-spring-boot-starter`、`flow-test`）即成功。若 `mvn` 不在 PATH：Windows 加参数 `-Mvn "你的 mvn.cmd 完整路径"`，Linux 用 `MVN=/path/to/mvn bash scripts/install-flow-0.4.15.sh`。
+
+> 为什么不让使用者自己从 `rsi-flow` 源码构建：`dev_rsi` 分支里只有**根 pom** 是 0.4.15，7 个子模块的 `<parent><version>` 仍写着 0.4.14，直接 `mvn clean install` 会静默产出 0.4.14 的 jar，`0.4.15` 目录永远不会出现。这里的包是先把 7 处 parent 版本对齐到 0.4.15 再构建的结果。
+
+#### 2.1.2 私服凭据（`auth` / `common` 仍需联网拉取）
+
+`pom.xml` 还依赖 `com.horsecoder:auth:0.1.15`、`com.horsecoder:common:0.1.15`，它们只发布在课程私服 `http://central.horsecoder.com:8081/repository/maven-releases/`，**未认证访问返回 401**。所以 `~/.m2/settings.xml` 里必须有课程下发的 `<server>` 配置，否则 `mvn install` 会停在 `Could not resolve dependencies`。
 
 课程下发的 `settings.xml` 已包含所需凭据，关键是这条（`id` 必须是 `releases`，与 `pom.xml` 里的仓库 id 对齐）：
 
@@ -51,9 +70,11 @@ mvn -v
 
 放进 `~/.m2/settings.xml`（Windows 为 `%USERPROFILE%\.m2\settings.xml`）即可，Maven 会自动从私服拉取，无需其他操作。
 
-> 已实测：在**空本地仓库**下仅凭该 settings 即可拉全 `flow-spring-boot-starter:0.4.14` 及其传递依赖、`auth:0.1.15`、`common:0.1.15`。
+> 已实测：**空本地仓库** + 2.1.1 的安装脚本 + 该 settings，`mvn install` 12 个模块全部 `BUILD SUCCESS`（`auth`/`common` 从私服正常拉取，未受 flow 包影响）。
 
 ### 2.2 编译
+
+> Windows 上若后端进程还在运行，`clean` 会因 `core-starter-1.0.0-executable.jar` 被占用而报 `Failed to delete ...`。**编译前先关掉后端**。
 
 在**本仓库根目录**执行：
 
@@ -201,8 +222,12 @@ $body   = '{"flowId":"@com.horsecoder.common.whuTalent.flowTesting.core/' + $sho
 | `core-flow/.../resources/flow/QA/` | 新增 8 个 flow json |
 | `core-flow/.../flow/Run/code/FlowCodeRun.java` | 原示例流程只解析画布不执行节点，已替换为真实执行 |
 | `core-web/.../flow/FlowEngineController.java` | 加 `@CrossOrigin(origins="*")`，供前端直连 |
+| `core-flow/.../flow/data/code/` + `resources/flow/data/` | 新增 `FLOW_DATA_LOAD` 流程：从 LongBench v2 全量 503 题中按 `qid` 取题（`DatasetSupport` 走 `index.json` 字节偏移，不整份载入内存） |
+| `libs/flow-0.4.15/` | 框架 0.4.15 的 8 个模块产物（0.26 MB），因该版本未发布到任何仓库，随仓库自带 |
+| `scripts/install-flow-0.4.15.{ps1,sh}` | 把上述 8 个模块装进本地 Maven 仓库的一键脚本 |
+| `pom.xml` | `flow-version` 由 `0.4.14` 升到 `0.4.15`（为了 `FlowEngine.addFlow` / `getFlows`） |
 
-框架本身（`rsi-flow`）未改动。
+框架 `rsi-flow` 的**源码**没有改动，但本地构建时修了它的一处版本号缺陷：`dev_rsi` 分支的 7 个子模块 `pom.xml` 里 `<parent><version>` 仍是 `0.4.14`，而根 pom 已是 `0.4.15`，导致构建产物静默落回 `0.4.14`。对齐这 7 处之后才得到 0.4.15 的 jar，即 `libs/flow-0.4.15/` 中的内容。
 
 ---
 

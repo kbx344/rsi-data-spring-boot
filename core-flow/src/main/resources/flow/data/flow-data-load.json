@@ -1,0 +1,42 @@
+{
+  "id": "@com.horsecoder.common.whuTalent.flowTesting.core/FLOW_DATA_LOAD",
+  "name": "FLOW_DATA_LOAD",
+  "type": "flow",
+  "title": "数据集入口：按 id 取一题（全量 503 题，纯代码）",
+  "params": [
+    { "title": "题 id", "name": "qid", "type": "String", "scope": "defaultScope", "notnull": true }
+  ],
+  "results": [
+    { "title": "题 id", "name": "id", "type": "String", "scope": "defaultScope" },
+    { "title": "题序号", "name": "no", "type": "String", "scope": "defaultScope" },
+    { "title": "题干", "name": "question", "type": "String", "scope": "defaultScope" },
+    { "title": "选项", "name": "choices", "type": "String", "scope": "defaultScope" },
+    { "title": "标准答案", "name": "answerKey", "type": "String", "scope": "defaultScope" },
+    { "title": "上下文全文", "name": "context", "type": "String", "scope": "defaultScope" },
+    { "title": "元信息", "name": "meta", "type": "String", "scope": "defaultScope" }
+  ],
+  "nodes": [
+    {
+      "id": "LOAD",
+      "type": "event",
+      "title": "按 id 定位并读取（索引 + 字节偏移，纯代码）",
+      "reference": "FLOW_DATA_LOAD",
+      "params": [
+        { "name": "qid", "type": "String", "scope": "defaultScope" }
+      ],
+      "results": [
+        { "name": "id", "type": "String", "scope": "defaultScope" },
+        { "name": "no", "type": "String", "scope": "defaultScope" },
+        { "name": "question", "type": "String", "scope": "defaultScope" },
+        { "name": "choices", "type": "String", "scope": "defaultScope" },
+        { "name": "answerKey", "type": "String", "scope": "defaultScope" },
+        { "name": "context", "type": "String", "scope": "defaultScope" },
+        { "name": "meta", "type": "String", "scope": "defaultScope" }
+      ]
+    }
+  ],
+  "routes": [
+    { "source": "start", "target": "LOAD", "condition": "true" },
+    { "source": "LOAD", "target": "end", "condition": "true" }
+  ]
+}

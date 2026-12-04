@@ -45,7 +45,7 @@
         <druid-version>1.1.10</druid-version>
         <auth-version>0.1.15</auth-version>
         <mapping-version>1.0.7</mapping-version>
-        <flow-version>0.4.14</flow-version>
+        <flow-version>0.4.15</flow-version>
 
         <core-common-version>1.0.0</core-common-version>
         <core-core-version>1.0.0</core-core-version>
